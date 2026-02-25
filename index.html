@@ -118,7 +118,7 @@
       top: 10px;
       left: 10px;
       right: 10px;
-      z-index: 30;
+      z-index: 40;
       display: none;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       font-size: 14px;
@@ -134,11 +134,11 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     }
 
-    /* Custom Lottie loader overlay */
+    /* Lottie loader overlay */
     #loader-overlay {
       position: absolute;
       inset: 0;
-      z-index: 20;
+      z-index: 30;
       display: grid;
       place-items: center;
       background: rgba(0, 0, 0, 0.92);
@@ -159,7 +159,7 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      width: min(90vw, 360px);
+      width: min(90vw, 380px);
       padding: 16px;
       box-sizing: border-box;
       text-align: center;
@@ -186,7 +186,15 @@
       margin-top: -2px;
     }
 
-    /* Progress bar (inside overlay) */
+    /* Trademark line inside loader */
+    #loader-brand {
+      color: rgba(255, 255, 255, 0.62);
+      font: 500 11px/1.1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      letter-spacing: 0.2px;
+      margin-top: 2px;
+    }
+
+    /* Progress bar */
     #loading {
       width: min(90vw, 420px);
       height: 10px;
@@ -203,6 +211,38 @@
       width: 0%;
       background: rgba(34,211,238,0.9);
       transition: width .15s linear;
+    }
+
+    /* Corner watermark (always visible, non-blocking) */
+    #brand-mark {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 35; /* above canvas, above loader if desired */
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+
+      color: rgba(255, 255, 255, 0.78);
+      font: 600 12px/1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      letter-spacing: 0.2px;
+
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    @media (max-width: 480px) {
+      #brand-mark {
+        right: 10px;
+        bottom: 10px;
+        font-size: 11px;
+        padding: 5px 9px;
+      }
     }
 
     /* Hidden text for SEO/accessibility */
@@ -233,9 +273,13 @@
         <div id="lottie-loader" aria-label="Game loading animation"></div>
         <div id="loading-text">Loading Block Smash...</div>
         <div id="loading-percent">0%</div>
+        <div id="loader-brand">An illusion Arc™ experience</div>
         <div id="loading"><div id="bar"></div></div>
       </div>
     </div>
+
+    <!-- Trademark watermark -->
+    <div id="brand-mark" aria-label="illusion Arc trademark">illusion Arc™</div>
   </div>
 
   <!-- Hidden crawlable text -->
@@ -247,7 +291,7 @@
       Only 3 shapes are available at a time, so place them carefully. If no shape fits, the game ends.
     </p>
     <p>
-      Simple to learn, challenging to master, with endless gameplay and high-score chasing.
+      Block Smash is published on illusion Arc™. Simple to learn, challenging to master, with endless gameplay and high-score chasing.
     </p>
   </div>
 
@@ -270,7 +314,6 @@
     let loaderAnim = null;
     let loaderHidden = false;
 
-    // Unity banner handler
     function unityShowBanner(msg, type) {
       if (!warningBanner) return;
 
@@ -385,7 +428,7 @@
     })
       .then((instance) => {
         unityInstance = instance;
-        // Fallback hide (in case progress callback never reaches 0.99 exactly)
+        // Fallback hide in case callback doesn't hit 0.99 exactly
         setTimeout(hideLoader, 150);
       })
       .catch((message) => {
